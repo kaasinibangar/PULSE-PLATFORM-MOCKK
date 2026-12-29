@@ -100,10 +100,12 @@ const levels = {
       { x: 485, y: 37, radius: 12, type: "reward", points: 150 },
     ],
     obstacles: [
-      { x: 340, y: 395, width: 28, height: 28, pattern: "horizontal", baseX: 340, range: 160, speed: 3.0 },
-      { x: 560, y: 210, width: 28, height: 28, pattern: "vertical", baseY: 210, range: 95, speed: 2.8 },
-      { x: 290, y: 180, width: 26, height: 26, pattern: "circular", cx: 290, cy: 180, radius: 70, speed: 2.5 },
-      { x: 755, y: 140, width: 26, height: 26, pattern: "vertical", baseY: 140, range: 75, speed: 3.1 },
+      { x: 340, y: 395, width: 28, height: 28, pattern: "horizontal", baseX: 340, range: 180, speed: 3.8 },
+      { x: 560, y: 210, width: 28, height: 28, pattern: "vertical", baseY: 210, range: 105, speed: 3.5 },
+      { x: 290, y: 180, width: 26, height: 26, pattern: "circular", cx: 290, cy: 180, radius: 75, speed: 3.2 },
+      { x: 755, y: 140, width: 26, height: 26, pattern: "vertical", baseY: 140, range: 85, speed: 3.7 },
+      { x: 480, y: 245, width: 26, height: 26, pattern: "diagonal", baseX: 480, baseY: 245, rangeX: 110, rangeY: 70, speed: 3.4 },
+      { x: 150, y: 280, width: 26, height: 26, pattern: "horizontal", baseX: 150, range: 130, speed: 4.0 },
     ],
   },
 };
@@ -418,6 +420,9 @@ function updateObstacles() {
     } else if (ob.pattern === "circular") {
       ob.x = ob.cx + Math.cos(pulseTime * ob.speed) * ob.radius - ob.width / 2;
       ob.y = ob.cy + Math.sin(pulseTime * ob.speed) * ob.radius - ob.height / 2;
+    } else if (ob.pattern === "diagonal") {
+      ob.x = ob.baseX + Math.sin(pulseTime * ob.speed) * ob.rangeX;
+      ob.y = ob.baseY + Math.cos(pulseTime * ob.speed) * ob.rangeY;
     }
 
     // AABB collision with player
