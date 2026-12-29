@@ -377,11 +377,16 @@ function drawBeatIndicator() {
   ctx.shadowBlur = 0;
   ctx.fill();
 
-  // BPM & 4-beat bar dots
-  ctx.fillStyle = "#cbd5e1";
-  ctx.font = "600 13px system-ui, sans-serif";
+  // BPM & beat status + bar dots
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "700 13px system-ui, sans-serif";
   ctx.textBaseline = "middle";
-  ctx.fillText(`${beat.bpm} BPM`, x + 22, y);
+  ctx.fillText(`${beat.bpm} BPM`, x + 22, y - 6);
+
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "600 11px system-ui, sans-serif";
+  const stepNum = (beat.count % beat.barLength) + 1;
+  ctx.fillText(`BEAT ${stepNum}/${beat.barLength}`, x + 22, y + 10);
 
   const activeStep = beat.count % beat.barLength;
   for (let i = 0; i < beat.barLength; i++) {
@@ -593,7 +598,16 @@ function drawHUD() {
   ctx.fillStyle = timeColor;
   ctx.fillText(`TIME: ${Math.ceil(level.timeLeft)}s`, 20, 68);
 
-  let hudY = 94;
+  // 60s timer progress bar
+  const barWidth = 130;
+  const barHeight = 5;
+  const ratio = Math.max(0, level.timeLeft / level.duration);
+  ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
+  ctx.fillRect(20, 90, barWidth, barHeight);
+  ctx.fillStyle = level.timeLeft <= 10 ? "#f87171" : "#00f5ff";
+  ctx.fillRect(20, 90, barWidth * ratio, barHeight);
+
+  let hudY = 104;
   if (activePowerUps.speed > 0) {
     ctx.fillStyle = "#38bdf8";
     ctx.font = "600 13px system-ui, sans-serif";
@@ -612,35 +626,69 @@ function drawEndOverlay() {
   if (level.status === "playing") return;
 
   ctx.save();
-  ctx.fillStyle = "rgba(8, 12, 24, 0.72)";
+  ctx.fillStyle = "rgba(8, 12, 24, 0.78)";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  // Center card panel
+  const cardW = 460;
+  const cardH = 210;
+  const cardX = (WIDTH - cardW) / 2;
+  const cardY = (HEIGHT - cardH) / 2;
+  const accent = level.status === "won" ? "#00f5ff" : "#f87171";
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 18;
+  ctx.fillRect(cardX, cardY, cardW, cardH);
+  ctx.strokeRect(cardX, cardY, cardW, cardH);
+  ctx.shadowBlur = 0;
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
   if (level.status === "won") {
     ctx.fillStyle = "#00f5ff";
-    ctx.font = "800 42px system-ui, sans-serif";
+    ctx.font = "800 32px system-ui, sans-serif";
     const winTitle = levels[level.current + 1]
       ? `LEVEL ${level.current} COMPLETE!`
       : "YOU WIN! ALL LEVELS COMPLETE!";
-    ctx.fillText(winTitle, WIDTH / 2, HEIGHT / 2 - 24);
+    ctx.fillText(winTitle, WIDTH / 2, cardY + 52);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 17px system-ui, sans-serif";
+    ctx.fillText(
+      `Score: ${level.score}   |   Time Left: ${Math.ceil(level.timeLeft)}s`,
+      WIDTH / 2,
+      cardY + 104
+    );
+
     ctx.fillStyle = "#a5f3fc";
-    ctx.font = "600 16px system-ui, sans-serif";
+    ctx.font = "600 15px system-ui, sans-serif";
     if (levels[level.current + 1]) {
-      ctx.fillText("Press Enter for Next Level", WIDTH / 2, HEIGHT / 2 + 52);
+      ctx.fillText("Press Enter for Next Level  •  R to Restart", WIDTH / 2, cardY + 154);
     } else {
-      ctx.fillText("Press R or Restart to Play Again", WIDTH / 2, HEIGHT / 2 + 52);
+      ctx.fillText("Press R or Click Restart to Play Again", WIDTH / 2, cardY + 154);
     }
   } else {
     ctx.fillStyle = "#f87171";
-    ctx.font = "800 42px system-ui, sans-serif";
-    ctx.fillText(level.lossReason || "TIME'S UP!", WIDTH / 2, HEIGHT / 2 - 24);
+    ctx.font = "800 34px system-ui, sans-serif";
+    ctx.fillText(level.lossReason || "TIME'S UP!", WIDTH / 2, cardY + 52);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 17px system-ui, sans-serif";
+    ctx.fillText(
+      `Level ${level.current}   |   Final Score: ${level.score}`,
+      WIDTH / 2,
+      cardY + 104
+    );
+
+    ctx.fillStyle = "#fca5a5";
+    ctx.font = "600 15px system-ui, sans-serif";
+    ctx.fillText("Press R or Click Restart to Try Again", WIDTH / 2, cardY + 154);
   }
 
-  ctx.fillStyle = "#cbd5e1";
-  ctx.font = "600 18px system-ui, sans-serif";
-  ctx.fillText(`Final Score: ${level.score}`, WIDTH / 2, HEIGHT / 2 + 20);
   ctx.restore();
 }
 
