@@ -26,7 +26,7 @@ window.addEventListener("keyup", (e) => {
 
 const player = {
   x: WIDTH / 2 - 18,
-  y: HEIGHT / 2 - 18,
+  y: HEIGHT - 36 - 36,
   width: 36,
   height: 36,
   vx: 0,
@@ -34,6 +34,9 @@ const player = {
   speed: 320,
   accel: 1800,
   friction: 1400,
+  gravity: 1350,
+  jumpForce: -560,
+  onGround: false,
 };
 
 const platforms = [
@@ -93,21 +96,11 @@ function drawBackground() {
 
 function updatePlayer(dt) {
   let moveX = 0;
-  let moveY = 0;
 
   if (keys["ArrowLeft"] || keys["KeyA"]) moveX -= 1;
   if (keys["ArrowRight"] || keys["KeyD"]) moveX += 1;
-  if (keys["ArrowUp"] || keys["KeyW"]) moveY -= 1;
-  if (keys["ArrowDown"] || keys["KeyS"]) moveY += 1;
 
-  // Normalize diagonal movement
-  if (moveX !== 0 && moveY !== 0) {
-    const len = Math.hypot(moveX, moveY);
-    moveX /= len;
-    moveY /= len;
-  }
-
-  // Smooth acceleration and friction
+  // Horizontal acceleration and friction
   if (moveX !== 0) {
     player.vx += moveX * player.accel * dt;
   } else {
@@ -116,25 +109,27 @@ function updatePlayer(dt) {
     else player.vx -= Math.sign(player.vx) * drop;
   }
 
-  if (moveY !== 0) {
-    player.vy += moveY * player.accel * dt;
-  } else {
-    const drop = player.friction * dt;
-    if (Math.abs(player.vy) <= drop) player.vy = 0;
-    else player.vy -= Math.sign(player.vy) * drop;
+  // Clamp horizontal speed
+  if (Math.abs(player.vx) > player.speed) {
+    player.vx = Math.sign(player.vx) * player.speed;
   }
 
-  // Clamp max speed
-  const currentSpeed = Math.hypot(player.vx, player.vy);
-  if (currentSpeed > player.speed) {
-    player.vx = (player.vx / currentSpeed) * player.speed;
-    player.vy = (player.vy / currentSpeed) * player.speed;
+  // Jump when grounded
+  const jumpPressed = keys["Space"] || keys["ArrowUp"] || keys["KeyW"];
+  if (jumpPressed && player.onGround) {
+    player.vy = player.jumpForce;
+    player.onGround = false;
   }
 
+  // Apply gravity
+  player.vy += player.gravity * dt;
+
+  const prevBottom = player.y + player.height;
   player.x += player.vx * dt;
   player.y += player.vy * dt;
+  player.onGround = false;
 
-  // Keep player inside game boundaries
+  // Keep player inside horizontal boundaries
   if (player.x < 0) {
     player.x = 0;
     player.vx = 0;
@@ -143,12 +138,33 @@ function updatePlayer(dt) {
     player.vx = 0;
   }
 
+  // Platform collision (only active platforms)
+  if (player.vy >= 0) {
+    const currBottom = player.y + player.height;
+    for (const plat of platforms) {
+      if (!isPlatformActive(plat)) continue;
+
+      const withinX =
+        player.x + player.width > plat.x && player.x < plat.x + plat.width;
+      const crossedTop = prevBottom <= plat.y + 4 && currBottom >= plat.y;
+
+      if (withinX && crossedTop) {
+        player.y = plat.y - player.height;
+        player.vy = 0;
+        player.onGround = true;
+        break;
+      }
+    }
+  }
+
+  // Keep player inside vertical boundaries
   if (player.y < 0) {
     player.y = 0;
     player.vy = 0;
   } else if (player.y + player.height > HEIGHT) {
     player.y = HEIGHT - player.height;
     player.vy = 0;
+    player.onGround = true;
   }
 }
 
