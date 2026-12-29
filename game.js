@@ -40,7 +40,7 @@ let particles = [];
 
 const levels = {
   1: {
-    bpm: 120,
+    bpm: 75,
     barLength: 4,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
@@ -64,7 +64,7 @@ const levels = {
     ],
   },
   2: {
-    bpm: 135,
+    bpm: 85,
     barLength: 8,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
@@ -95,7 +95,7 @@ const levels = {
     ],
   },
   3: {
-    bpm: 165,
+    bpm: 100,
     barLength: 8,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
@@ -137,8 +137,8 @@ let orbs = levels[1].orbs.map((o) => ({ ...o, collected: false }));
 let obstacles = levels[1].obstacles.map((ob) => ({ ...ob }));
 
 const beat = {
-  bpm: 120,
-  interval: 60 / 120,
+  bpm: 75,
+  interval: 60 / 75,
   barLength: 4,
   timer: 0,
   count: 0,
