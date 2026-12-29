@@ -28,6 +28,17 @@ const player = {
   friction: 1400,
 };
 
+const platforms = [
+  // Ground platform
+  { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36 },
+  // Training layout platforms
+  { x: 90, y: 400, width: 180, height: 18 },
+  { x: 340, y: 330, width: 200, height: 18 },
+  { x: 630, y: 260, width: 210, height: 18 },
+  { x: 160, y: 210, width: 170, height: 18 },
+  { x: 450, y: 150, width: 180, height: 18 },
+];
+
 function drawBackground() {
   // Sky gradient
   const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
@@ -133,6 +144,29 @@ function updatePlayer(dt) {
   }
 }
 
+function drawPlatforms() {
+  ctx.save();
+  for (const plat of platforms) {
+    // Outer neon cyan glow
+    ctx.shadowColor = "#00f5ff";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "rgba(8, 35, 58, 0.9)";
+    ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
+
+    // Neon cyan border
+    ctx.shadowBlur = 8;
+    ctx.strokeStyle = "#00f5ff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(plat.x, plat.y, plat.width, plat.height);
+
+    // Bright top edge highlight
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#a5f3fc";
+    ctx.fillRect(plat.x + 2, plat.y + 1, plat.width - 4, 3);
+  }
+  ctx.restore();
+}
+
 function drawPlayer() {
   ctx.save();
   ctx.shadowColor = "#38bdf8";
@@ -155,6 +189,7 @@ function update(dt) {
 function render() {
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   drawBackground();
+  drawPlatforms();
   drawPlayer();
 }
 
