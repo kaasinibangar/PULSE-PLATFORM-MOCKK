@@ -26,7 +26,8 @@ const levels = {
       { x: 340, y: 330, width: 200, height: 18, activeBeats: [1, 3] },
       { x: 630, y: 260, width: 210, height: 18, activeBeats: [0, 2] },
       { x: 160, y: 210, width: 170, height: 18, activeBeats: [1, 3] },
-      { x: 450, y: 150, width: 180, height: 18, activeBeats: [0, 1] },
+      { x: 450, y: 150, width: 180, height: 18, activeBeats: [0, 1], color: "#a855f7", highlight: "#e9d5ff" },
+      { x: 700, y: 150, width: 140, height: 18, activeBeats: [2, 3], color: "#10b981", highlight: "#a7f3d0" },
     ],
     orbs: [
       { x: 180, y: 372, radius: 10 },
@@ -48,10 +49,11 @@ const levels = {
       { x: 270, y: 370, width: 120, height: 18, activeBeats: [1, 3, 5, 7] },
       { x: 510, y: 320, width: 125, height: 18, activeBeats: [0, 1, 4, 5] },
       { x: 760, y: 270, width: 130, height: 18, activeBeats: [2, 3, 6, 7] },
-      { x: 560, y: 200, width: 120, height: 18, activeBeats: [0, 3, 4, 7] },
-      { x: 310, y: 160, width: 125, height: 18, activeBeats: [1, 2, 5, 6] },
-      { x: 80, y: 130, width: 120, height: 18, activeBeats: [0, 2, 5, 7] },
-      { x: 430, y: 95, width: 140, height: 18, activeBeats: [1, 3, 4, 6] },
+      { x: 560, y: 200, width: 120, height: 18, activeBeats: [0, 3, 4, 7], color: "#a855f7", highlight: "#e9d5ff" },
+      { x: 310, y: 160, width: 125, height: 18, activeBeats: [1, 2, 5, 6], color: "#a855f7", highlight: "#e9d5ff" },
+      { x: 80, y: 130, width: 120, height: 18, activeBeats: [0, 2, 5, 7], color: "#10b981", highlight: "#a7f3d0" },
+      { x: 430, y: 95, width: 140, height: 18, activeBeats: [1, 3, 4, 6], color: "#10b981", highlight: "#a7f3d0" },
+      { x: 710, y: 125, width: 130, height: 18, activeBeats: [0, 1, 2, 3], color: "#f59e0b", highlight: "#fde68a" },
     ],
     orbs: [
       { x: 115, y: 392, radius: 10 },
@@ -239,21 +241,24 @@ function drawPlatforms() {
   for (const plat of platforms) {
     if (!isPlatformActive(plat)) continue;
 
-    // Outer neon cyan glow synchronized with beat pulse
-    ctx.shadowColor = "#00f5ff";
+    const color = plat.color || "#00f5ff";
+    const highlight = plat.highlight || "#a5f3fc";
+
+    // Outer neon glow synchronized with beat pulse
+    ctx.shadowColor = color;
     ctx.shadowBlur = 10 + beat.pulse * 12;
     ctx.fillStyle = "rgba(8, 35, 58, 0.9)";
     ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
 
-    // Neon cyan border
+    // Neon border
     ctx.shadowBlur = 8;
-    ctx.strokeStyle = "#00f5ff";
+    ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.strokeRect(plat.x, plat.y, plat.width, plat.height);
 
     // Bright top edge highlight
     ctx.shadowBlur = 0;
-    ctx.fillStyle = "#a5f3fc";
+    ctx.fillStyle = highlight;
     ctx.fillRect(plat.x + 2, plat.y + 1, plat.width - 4, 3);
   }
   ctx.restore();
