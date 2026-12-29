@@ -6,6 +6,14 @@ const HEIGHT = canvas.height;
 
 let pulseTime = 0;
 
+const beat = {
+  bpm: 120,
+  interval: 60 / 120,
+  timer: 0,
+  count: 0,
+  pulse: 0,
+};
+
 const keys = {};
 
 window.addEventListener("keydown", (e) => {
@@ -181,8 +189,64 @@ function drawPlayer() {
   ctx.restore();
 }
 
+function updateBeat(dt) {
+  beat.timer += dt;
+  if (beat.timer >= beat.interval) {
+    beat.timer -= beat.interval;
+    beat.count += 1;
+    beat.pulse = 1;
+  }
+
+  // Smoothly decay visual pulse
+  if (beat.pulse > 0) {
+    beat.pulse = Math.max(0, beat.pulse - dt * 4);
+  }
+}
+
+function drawBeatIndicator() {
+  const x = WIDTH - 140;
+  const y = 34;
+
+  ctx.save();
+
+  // Pulsing beat ring
+  const radius = 10 + beat.pulse * 6;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(0, 245, 255, ${0.25 + beat.pulse * 0.65})`;
+  ctx.shadowColor = "#00f5ff";
+  ctx.shadowBlur = 10 + beat.pulse * 12;
+  ctx.fill();
+
+  // Inner core dot
+  ctx.beginPath();
+  ctx.arc(x, y, 5, 0, Math.PI * 2);
+  ctx.fillStyle = "#e0f2fe";
+  ctx.shadowBlur = 0;
+  ctx.fill();
+
+  // BPM & 4-beat bar dots
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "600 13px system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`${beat.bpm} BPM`, x + 22, y);
+
+  const activeStep = beat.count % 4;
+  for (let i = 0; i < 4; i++) {
+    const dotX = x - 18 + i * 12;
+    const dotY = y + 24;
+    ctx.beginPath();
+    ctx.arc(dotX, dotY, i === activeStep ? 4 : 3, 0, Math.PI * 2);
+    ctx.fillStyle = i === activeStep ? "#00f5ff" : "rgba(148, 163, 184, 0.35)";
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
 function update(dt) {
   pulseTime += dt;
+  updateBeat(dt);
   updatePlayer(dt);
 }
 
@@ -191,6 +255,7 @@ function render() {
   drawBackground();
   drawPlatforms();
   drawPlayer();
+  drawBeatIndicator();
 }
 
 let lastTime = 0;
