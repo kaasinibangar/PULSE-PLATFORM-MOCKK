@@ -40,7 +40,7 @@ let particles = [];
 
 const levels = {
   1: {
-    bpm: 50,
+    bpm: 30,
     barLength: 4,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
@@ -64,7 +64,7 @@ const levels = {
     ],
   },
   2: {
-    bpm: 60,
+    bpm: 35,
     barLength: 8,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
@@ -95,7 +95,7 @@ const levels = {
     ],
   },
   3: {
-    bpm: 70,
+    bpm: 40,
     barLength: 8,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
@@ -137,8 +137,8 @@ let orbs = levels[1].orbs.map((o) => ({ ...o, collected: false }));
 let obstacles = levels[1].obstacles.map((ob) => ({ ...ob }));
 
 const beat = {
-  bpm: 50,
-  interval: 60 / 50,
+  bpm: 30,
+  interval: 60 / 30,
   barLength: 4,
   timer: 0,
   count: 0,
@@ -399,6 +399,22 @@ function drawPlayer() {
   ctx.beginPath();
   ctx.arc(cx + player.facing * 2.5, bottom - 30.5, 1.4, 0, Math.PI * 2);
   ctx.fill();
+
+  // Side-by-side blink lines when moving horizontally
+  if (Math.abs(player.vx) > 10) {
+    const dir = Math.sign(player.vx);
+    const lineAlpha = 0.45 + Math.sin(pulseTime * 6) * 0.25;
+    ctx.strokeStyle = `rgba(0, 245, 255, ${lineAlpha})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const ly = player.y + 8 + i * 9;
+      const lx = cx - dir * (16 + i * 3);
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx - dir * 10, ly);
+    }
+    ctx.stroke();
+  }
 
   // Shield aura when shield power-up is active
   if (activePowerUps.shield > 0) {
