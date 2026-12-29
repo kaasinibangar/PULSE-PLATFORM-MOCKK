@@ -45,7 +45,7 @@ const levels = {
       { x: 770, y: 122, radius: 10, type: "coin", points: 50 },
     ],
     obstacles: [
-      { x: 360, y: 294, width: 28, height: 28, pattern: "horizontal", baseX: 360, range: 120, speed: 2.2 },
+      { x: 360, y: 294, width: 28, height: 28, pattern: "horizontal", baseX: 360, range: 120, speed: 1.0 },
     ],
   },
   2: {
@@ -74,9 +74,9 @@ const levels = {
       { x: 767, y: 87, radius: 10, type: "coin", points: 50 },
     ],
     obstacles: [
-      { x: 260, y: 334, width: 28, height: 28, pattern: "horizontal", baseX: 260, range: 140, speed: 2.6 },
-      { x: 680, y: 220, width: 28, height: 28, pattern: "vertical", baseY: 220, range: 90, speed: 2.4 },
-      { x: 420, y: 190, width: 26, height: 26, pattern: "circular", cx: 420, cy: 190, radius: 65, speed: 2.0 },
+      { x: 260, y: 334, width: 28, height: 28, pattern: "horizontal", baseX: 260, range: 140, speed: 1.15 },
+      { x: 680, y: 220, width: 28, height: 28, pattern: "vertical", baseY: 220, range: 90, speed: 1.1 },
+      { x: 420, y: 190, width: 26, height: 26, pattern: "circular", cx: 420, cy: 190, radius: 65, speed: 0.95 },
     ],
   },
   3: {
@@ -107,12 +107,12 @@ const levels = {
       { x: 485, y: 37, radius: 12, type: "reward", points: 150 },
     ],
     obstacles: [
-      { x: 340, y: 395, width: 28, height: 28, pattern: "horizontal", baseX: 340, range: 180, speed: 3.8 },
-      { x: 560, y: 210, width: 28, height: 28, pattern: "vertical", baseY: 210, range: 105, speed: 3.5 },
-      { x: 290, y: 180, width: 26, height: 26, pattern: "circular", cx: 290, cy: 180, radius: 75, speed: 3.2 },
-      { x: 755, y: 140, width: 26, height: 26, pattern: "vertical", baseY: 140, range: 85, speed: 3.7 },
-      { x: 480, y: 245, width: 26, height: 26, pattern: "diagonal", baseX: 480, baseY: 245, rangeX: 110, rangeY: 70, speed: 3.4 },
-      { x: 150, y: 280, width: 26, height: 26, pattern: "horizontal", baseX: 150, range: 130, speed: 4.0 },
+      { x: 340, y: 395, width: 28, height: 28, pattern: "horizontal", baseX: 340, range: 180, speed: 1.3 },
+      { x: 560, y: 210, width: 28, height: 28, pattern: "vertical", baseY: 210, range: 105, speed: 1.2 },
+      { x: 290, y: 180, width: 26, height: 26, pattern: "circular", cx: 290, cy: 180, radius: 75, speed: 1.1 },
+      { x: 755, y: 140, width: 26, height: 26, pattern: "vertical", baseY: 140, range: 85, speed: 1.25 },
+      { x: 480, y: 245, width: 26, height: 26, pattern: "diagonal", baseX: 480, baseY: 245, rangeX: 110, rangeY: 70, speed: 1.15 },
+      { x: 150, y: 280, width: 26, height: 26, pattern: "horizontal", baseX: 150, range: 130, speed: 1.35 },
     ],
   },
 };
