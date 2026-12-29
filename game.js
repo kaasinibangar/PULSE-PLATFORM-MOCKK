@@ -318,7 +318,7 @@ function drawPlayer() {
 
 function updateBeat(dt) {
   beat.timer += dt;
-  if (beat.timer >= beat.interval) {
+  while (beat.timer >= beat.interval) {
     beat.timer -= beat.interval;
     beat.count += 1;
     beat.pulse = 1;
@@ -586,7 +586,8 @@ function render() {
 let lastTime = 0;
 
 function gameLoop(timestamp) {
-  const dt = (timestamp - lastTime) / 1000 || 0;
+  const rawDt = (timestamp - lastTime) / 1000 || 0;
+  const dt = Math.min(rawDt, 0.05);
   lastTime = timestamp;
 
   update(dt);
