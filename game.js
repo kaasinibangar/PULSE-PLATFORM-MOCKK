@@ -1,10 +1,26 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+const restartBtn = document.getElementById("restartBtn");
 
 const WIDTH = canvas.width;
 const HEIGHT = canvas.height;
 
 let pulseTime = 0;
+
+const level = {
+  duration: 60,
+  timeLeft: 60,
+  score: 0,
+  status: "playing", // "playing" | "won" | "lost"
+};
+
+const orbs = [
+  { x: 180, y: 372, radius: 10, collected: false },
+  { x: 440, y: 302, radius: 10, collected: false },
+  { x: 735, y: 232, radius: 10, collected: false },
+  { x: 245, y: 182, radius: 10, collected: false },
+  { x: 540, y: 122, radius: 10, collected: false },
+];
 
 const beat = {
   bpm: 120,
@@ -268,18 +284,136 @@ function drawBeatIndicator() {
   ctx.restore();
 }
 
+function resetGame() {
+  player.x = WIDTH / 2 - 18;
+  player.y = HEIGHT - 36 - 36;
+  player.vx = 0;
+  player.vy = 0;
+  player.onGround = false;
+
+  beat.timer = 0;
+  beat.count = 0;
+  beat.pulse = 0;
+
+  level.timeLeft = level.duration;
+  level.score = 0;
+  level.status = "playing";
+
+  for (const orb of orbs) {
+    orb.collected = false;
+  }
+}
+
+restartBtn.addEventListener("click", resetGame);
+
+function updateOrbs() {
+  const px = player.x + player.width / 2;
+  const py = player.y + player.height / 2;
+
+  let remaining = 0;
+  for (const orb of orbs) {
+    if (orb.collected) continue;
+
+    const dist = Math.hypot(px - orb.x, py - orb.y);
+    if (dist < orb.radius + player.width * 0.45) {
+      orb.collected = true;
+      level.score += 100;
+    } else {
+      remaining += 1;
+    }
+  }
+
+  if (remaining === 0) {
+    level.status = "won";
+  }
+}
+
+function drawOrbs() {
+  ctx.save();
+  for (const orb of orbs) {
+    if (orb.collected) continue;
+
+    const bob = Math.sin(pulseTime * 4 + orb.x) * 3;
+    ctx.beginPath();
+    ctx.arc(orb.x, orb.y + bob, orb.radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#facc15";
+    ctx.shadowColor = "#facc15";
+    ctx.shadowBlur = 14;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(orb.x, orb.y + bob, orb.radius * 0.45, 0, Math.PI * 2);
+    ctx.fillStyle = "#fef9c3";
+    ctx.shadowBlur = 0;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawHUD() {
+  ctx.save();
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "700 16px system-ui, sans-serif";
+  ctx.textBaseline = "top";
+
+  ctx.fillText(`SCORE: ${level.score}`, 20, 20);
+
+  const timeColor = level.timeLeft <= 10 ? "#f87171" : "#e2e8f0";
+  ctx.fillStyle = timeColor;
+  ctx.fillText(`TIME: ${Math.ceil(level.timeLeft)}s`, 20, 44);
+  ctx.restore();
+}
+
+function drawEndOverlay() {
+  if (level.status === "playing") return;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(8, 12, 24, 0.72)";
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  if (level.status === "won") {
+    ctx.fillStyle = "#00f5ff";
+    ctx.font = "800 42px system-ui, sans-serif";
+    ctx.fillText("LEVEL 1 COMPLETE!", WIDTH / 2, HEIGHT / 2 - 24);
+  } else {
+    ctx.fillStyle = "#f87171";
+    ctx.font = "800 42px system-ui, sans-serif";
+    ctx.fillText("TIME'S UP!", WIDTH / 2, HEIGHT / 2 - 24);
+  }
+
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "600 18px system-ui, sans-serif";
+  ctx.fillText(`Final Score: ${level.score}`, WIDTH / 2, HEIGHT / 2 + 20);
+  ctx.restore();
+}
+
 function update(dt) {
   pulseTime += dt;
+  if (level.status !== "playing") return;
+
+  level.timeLeft = Math.max(0, level.timeLeft - dt);
+  if (level.timeLeft <= 0) {
+    level.status = "lost";
+    return;
+  }
+
   updateBeat(dt);
   updatePlayer(dt);
+  updateOrbs();
 }
 
 function render() {
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   drawBackground();
   drawPlatforms();
+  drawOrbs();
   drawPlayer();
   drawBeatIndicator();
+  drawHUD();
+  drawEndOverlay();
 }
 
 let lastTime = 0;
