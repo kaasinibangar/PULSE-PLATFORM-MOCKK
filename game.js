@@ -18,6 +18,8 @@ const level = {
 
 const levels = {
   1: {
+    bpm: 120,
+    barLength: 4,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
       { x: 90, y: 400, width: 180, height: 18, activeBeats: [0, 2] },
@@ -38,16 +40,18 @@ const levels = {
     ],
   },
   2: {
+    bpm: 135,
+    barLength: 8,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
-      { x: 50, y: 420, width: 130, height: 18, activeBeats: [0, 2] },
-      { x: 270, y: 370, width: 120, height: 18, activeBeats: [1, 3] },
-      { x: 510, y: 320, width: 125, height: 18, activeBeats: [0, 2] },
-      { x: 760, y: 270, width: 130, height: 18, activeBeats: [1, 3] },
-      { x: 560, y: 200, width: 120, height: 18, activeBeats: [0, 1] },
-      { x: 310, y: 160, width: 125, height: 18, activeBeats: [2, 3] },
-      { x: 80, y: 130, width: 120, height: 18, activeBeats: [0, 2] },
-      { x: 430, y: 95, width: 140, height: 18, activeBeats: [1, 3] },
+      { x: 50, y: 420, width: 130, height: 18, activeBeats: [0, 2, 4, 6] },
+      { x: 270, y: 370, width: 120, height: 18, activeBeats: [1, 3, 5, 7] },
+      { x: 510, y: 320, width: 125, height: 18, activeBeats: [0, 1, 4, 5] },
+      { x: 760, y: 270, width: 130, height: 18, activeBeats: [2, 3, 6, 7] },
+      { x: 560, y: 200, width: 120, height: 18, activeBeats: [0, 3, 4, 7] },
+      { x: 310, y: 160, width: 125, height: 18, activeBeats: [1, 2, 5, 6] },
+      { x: 80, y: 130, width: 120, height: 18, activeBeats: [0, 2, 5, 7] },
+      { x: 430, y: 95, width: 140, height: 18, activeBeats: [1, 3, 4, 6] },
     ],
     orbs: [
       { x: 115, y: 392, radius: 10 },
@@ -73,6 +77,7 @@ let obstacles = levels[1].obstacles.map((ob) => ({ ...ob }));
 const beat = {
   bpm: 120,
   interval: 60 / 120,
+  barLength: 4,
   timer: 0,
   count: 0,
   pulse: 0,
@@ -225,7 +230,7 @@ function updatePlayer(dt) {
 
 function isPlatformActive(plat) {
   if (plat.alwaysActive) return true;
-  const currentStep = beat.count % 4;
+  const currentStep = beat.count % beat.barLength;
   return plat.activeBeats.includes(currentStep);
 }
 
@@ -234,9 +239,9 @@ function drawPlatforms() {
   for (const plat of platforms) {
     if (!isPlatformActive(plat)) continue;
 
-    // Outer neon cyan glow
+    // Outer neon cyan glow synchronized with beat pulse
     ctx.shadowColor = "#00f5ff";
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 10 + beat.pulse * 12;
     ctx.fillStyle = "rgba(8, 35, 58, 0.9)";
     ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
 
@@ -310,8 +315,8 @@ function drawBeatIndicator() {
   ctx.textBaseline = "middle";
   ctx.fillText(`${beat.bpm} BPM`, x + 22, y);
 
-  const activeStep = beat.count % 4;
-  for (let i = 0; i < 4; i++) {
+  const activeStep = beat.count % beat.barLength;
+  for (let i = 0; i < beat.barLength; i++) {
     const dotX = x - 18 + i * 12;
     const dotY = y + 24;
     ctx.beginPath();
@@ -336,6 +341,9 @@ function loadLevel(num, keepScore = false) {
   player.vy = 0;
   player.onGround = false;
 
+  beat.bpm = data.bpm;
+  beat.interval = 60 / data.bpm;
+  beat.barLength = data.barLength;
   beat.timer = 0;
   beat.count = 0;
   beat.pulse = 0;
