@@ -37,14 +37,14 @@ const player = {
 };
 
 const platforms = [
-  // Ground platform
-  { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36 },
-  // Training layout platforms
-  { x: 90, y: 400, width: 180, height: 18 },
-  { x: 340, y: 330, width: 200, height: 18 },
-  { x: 630, y: 260, width: 210, height: 18 },
-  { x: 160, y: 210, width: 170, height: 18 },
-  { x: 450, y: 150, width: 180, height: 18 },
+  // Ground platform (always active)
+  { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
+  // Training layout platforms (active on specific 4-beat steps)
+  { x: 90, y: 400, width: 180, height: 18, activeBeats: [0, 2] },
+  { x: 340, y: 330, width: 200, height: 18, activeBeats: [1, 3] },
+  { x: 630, y: 260, width: 210, height: 18, activeBeats: [0, 2] },
+  { x: 160, y: 210, width: 170, height: 18, activeBeats: [1, 3] },
+  { x: 450, y: 150, width: 180, height: 18, activeBeats: [0, 1] },
 ];
 
 function drawBackground() {
@@ -152,9 +152,17 @@ function updatePlayer(dt) {
   }
 }
 
+function isPlatformActive(plat) {
+  if (plat.alwaysActive) return true;
+  const currentStep = beat.count % 4;
+  return plat.activeBeats.includes(currentStep);
+}
+
 function drawPlatforms() {
   ctx.save();
   for (const plat of platforms) {
+    if (!isPlatformActive(plat)) continue;
+
     // Outer neon cyan glow
     ctx.shadowColor = "#00f5ff";
     ctx.shadowBlur = 14;
