@@ -16,6 +16,13 @@ const level = {
   lossReason: "",
 };
 
+const activePowerUps = {
+  speed: 0,
+  shield: 0,
+};
+
+let particles = [];
+
 const levels = {
   1: {
     bpm: 120,
@@ -209,9 +216,10 @@ function updatePlayer(dt) {
     else player.vx -= Math.sign(player.vx) * drop;
   }
 
-  // Clamp horizontal speed
-  if (Math.abs(player.vx) > player.speed) {
-    player.vx = Math.sign(player.vx) * player.speed;
+  // Clamp horizontal speed (boosted if speed power-up is active)
+  const maxSpeed = activePowerUps.speed > 0 ? player.speed * 1.4 : player.speed;
+  if (Math.abs(player.vx) > maxSpeed) {
+    player.vx = Math.sign(player.vx) * maxSpeed;
   }
 
   // Jump when grounded
@@ -313,6 +321,23 @@ function drawPlayer() {
   ctx.shadowBlur = 0;
   ctx.fillStyle = "#e0f2fe";
   ctx.fillRect(player.x + 8, player.y + 8, player.width - 16, player.height - 16);
+
+  // Shield aura when shield power-up is active
+  if (activePowerUps.shield > 0) {
+    ctx.beginPath();
+    ctx.arc(
+      player.x + player.width / 2,
+      player.y + player.height / 2,
+      player.width * 0.78,
+      0,
+      Math.PI * 2
+    );
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = "#10b981";
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -395,6 +420,9 @@ function loadLevel(num, keepScore = false) {
   if (!keepScore) level.score = 0;
   level.status = "playing";
   level.lossReason = "";
+  activePowerUps.speed = 0;
+  activePowerUps.shield = 0;
+  particles = [];
 }
 
 function resetGame() {
@@ -432,7 +460,7 @@ function updateObstacles() {
       player.y < ob.y + ob.height &&
       player.y + player.height > ob.y;
 
-    if (hit) {
+    if (hit && activePowerUps.shield <= 0) {
       level.status = "lost";
       level.lossReason = "HIT A BLOCKER!";
       return;
@@ -456,6 +484,47 @@ function drawObstacles() {
   ctx.restore();
 }
 
+function spawnCollectionParticles(x, y, color) {
+  for (let i = 0; i < 12; i++) {
+    const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+    const speed = 70 + Math.random() * 110;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 0.45,
+      maxLife: 0.45,
+      color,
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+function drawParticles() {
+  ctx.save();
+  for (const p of particles) {
+    const alpha = Math.max(0, p.life / p.maxLife);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3.5 * alpha + 1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function updateOrbs() {
   const px = player.x + player.width / 2;
   const py = player.y + player.height / 2;
@@ -468,6 +537,13 @@ function updateOrbs() {
     if (dist < orb.radius + player.width * 0.45) {
       orb.collected = true;
       level.score += orb.points || 100;
+      const burstColor = orb.type === "reward" ? "#f472b6" : "#facc15";
+      spawnCollectionParticles(orb.x, orb.y, burstColor);
+      if (orb.type === "reward") {
+        // Grant temporary shield or speed power-up on bonus reward
+        if (level.current % 2 === 1) activePowerUps.speed = 5;
+        else activePowerUps.shield = 5;
+      }
     } else {
       remaining += 1;
     }
@@ -516,6 +592,19 @@ function drawHUD() {
   const timeColor = level.timeLeft <= 10 ? "#f87171" : "#e2e8f0";
   ctx.fillStyle = timeColor;
   ctx.fillText(`TIME: ${Math.ceil(level.timeLeft)}s`, 20, 68);
+
+  let hudY = 94;
+  if (activePowerUps.speed > 0) {
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "600 13px system-ui, sans-serif";
+    ctx.fillText(`SPEED BOOST: ${activePowerUps.speed.toFixed(1)}s`, 20, hudY);
+    hudY += 20;
+  }
+  if (activePowerUps.shield > 0) {
+    ctx.fillStyle = "#10b981";
+    ctx.font = "600 13px system-ui, sans-serif";
+    ctx.fillText(`SHIELD: ${activePowerUps.shield.toFixed(1)}s`, 20, hudY);
+  }
   ctx.restore();
 }
 
@@ -565,10 +654,14 @@ function update(dt) {
     return;
   }
 
+  if (activePowerUps.speed > 0) activePowerUps.speed = Math.max(0, activePowerUps.speed - dt);
+  if (activePowerUps.shield > 0) activePowerUps.shield = Math.max(0, activePowerUps.shield - dt);
+
   updateBeat(dt);
   updatePlayer(dt);
   updateObstacles();
   updateOrbs();
+  updateParticles(dt);
 }
 
 function render() {
@@ -578,6 +671,7 @@ function render() {
   drawOrbs();
   drawObstacles();
   drawPlayer();
+  drawParticles();
   drawBeatIndicator();
   drawHUD();
   drawEndOverlay();
