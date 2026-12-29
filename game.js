@@ -30,11 +30,12 @@ const levels = {
       { x: 700, y: 150, width: 140, height: 18, activeBeats: [2, 3], color: "#10b981", highlight: "#a7f3d0" },
     ],
     orbs: [
-      { x: 180, y: 372, radius: 10 },
-      { x: 440, y: 302, radius: 10 },
-      { x: 735, y: 232, radius: 10 },
-      { x: 245, y: 182, radius: 10 },
-      { x: 540, y: 122, radius: 10 },
+      { x: 180, y: 372, radius: 10, type: "coin", points: 50 },
+      { x: 440, y: 302, radius: 10, type: "coin", points: 50 },
+      { x: 735, y: 232, radius: 10, type: "coin", points: 50 },
+      { x: 245, y: 182, radius: 12, type: "reward", points: 150 },
+      { x: 540, y: 122, radius: 12, type: "reward", points: 150 },
+      { x: 770, y: 122, radius: 10, type: "coin", points: 50 },
     ],
     obstacles: [
       { x: 360, y: 294, width: 28, height: 28, pattern: "horizontal", baseX: 360, range: 120, speed: 2.2 },
@@ -56,13 +57,14 @@ const levels = {
       { x: 710, y: 115, width: 115, height: 18, activeBeats: [0, 1, 2, 3], color: "#f59e0b", highlight: "#fde68a" },
     ],
     orbs: [
-      { x: 97, y: 392, radius: 10 },
-      { x: 320, y: 322, radius: 10 },
-      { x: 560, y: 267, radius: 10 },
-      { x: 822, y: 217, radius: 10 },
-      { x: 602, y: 147, radius: 10 },
-      { x: 117, y: 82, radius: 10 },
-      { x: 490, y: 52, radius: 10 },
+      { x: 97, y: 392, radius: 10, type: "coin", points: 50 },
+      { x: 320, y: 322, radius: 10, type: "coin", points: 50 },
+      { x: 560, y: 267, radius: 10, type: "coin", points: 50 },
+      { x: 822, y: 217, radius: 12, type: "reward", points: 150 },
+      { x: 602, y: 147, radius: 10, type: "coin", points: 50 },
+      { x: 117, y: 82, radius: 12, type: "reward", points: 150 },
+      { x: 490, y: 52, radius: 12, type: "reward", points: 150 },
+      { x: 767, y: 87, radius: 10, type: "coin", points: 50 },
     ],
     obstacles: [
       { x: 260, y: 334, width: 28, height: 28, pattern: "horizontal", baseX: 260, range: 140, speed: 2.6 },
@@ -424,7 +426,7 @@ function updateOrbs() {
     const dist = Math.hypot(px - orb.x, py - orb.y);
     if (dist < orb.radius + player.width * 0.45) {
       orb.collected = true;
-      level.score += 100;
+      level.score += orb.points || 100;
     } else {
       remaining += 1;
     }
@@ -441,16 +443,20 @@ function drawOrbs() {
     if (orb.collected) continue;
 
     const bob = Math.sin(pulseTime * 4 + orb.x) * 3;
+    const isReward = orb.type === "reward";
+    const mainColor = isReward ? "#f472b6" : "#facc15";
+    const coreColor = isReward ? "#fce7f3" : "#fef9c3";
+
     ctx.beginPath();
     ctx.arc(orb.x, orb.y + bob, orb.radius, 0, Math.PI * 2);
-    ctx.fillStyle = "#facc15";
-    ctx.shadowColor = "#facc15";
-    ctx.shadowBlur = 14;
+    ctx.fillStyle = mainColor;
+    ctx.shadowColor = mainColor;
+    ctx.shadowBlur = isReward ? 18 : 14;
     ctx.fill();
 
     ctx.beginPath();
     ctx.arc(orb.x, orb.y + bob, orb.radius * 0.45, 0, Math.PI * 2);
-    ctx.fillStyle = "#fef9c3";
+    ctx.fillStyle = coreColor;
     ctx.shadowBlur = 0;
     ctx.fill();
   }
