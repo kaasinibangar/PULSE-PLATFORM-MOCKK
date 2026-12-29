@@ -13,6 +13,7 @@ const level = {
   timeLeft: 60,
   score: 0,
   status: "playing", // "playing" | "won" | "lost"
+  lossReason: "",
 };
 
 const levels = {
@@ -31,6 +32,9 @@ const levels = {
       { x: 735, y: 232, radius: 10 },
       { x: 245, y: 182, radius: 10 },
       { x: 540, y: 122, radius: 10 },
+    ],
+    obstacles: [
+      { x: 360, y: 294, width: 28, height: 28, pattern: "horizontal", baseX: 360, range: 120, speed: 2.2 },
     ],
   },
   2: {
@@ -54,11 +58,17 @@ const levels = {
       { x: 140, y: 102, radius: 10 },
       { x: 500, y: 67, radius: 10 },
     ],
+    obstacles: [
+      { x: 260, y: 334, width: 28, height: 28, pattern: "horizontal", baseX: 260, range: 140, speed: 2.6 },
+      { x: 680, y: 220, width: 28, height: 28, pattern: "vertical", baseY: 220, range: 90, speed: 2.4 },
+      { x: 420, y: 190, width: 26, height: 26, pattern: "circular", cx: 420, cy: 190, radius: 65, speed: 2.0 },
+    ],
   },
 };
 
 let platforms = levels[1].platforms;
 let orbs = levels[1].orbs.map((o) => ({ ...o, collected: false }));
+let obstacles = levels[1].obstacles.map((ob) => ({ ...ob }));
 
 const beat = {
   bpm: 120,
@@ -318,6 +328,7 @@ function loadLevel(num, keepScore = false) {
   level.current = num;
   platforms = data.platforms;
   orbs = data.orbs.map((o) => ({ ...o, collected: false }));
+  obstacles = data.obstacles.map((ob) => ({ ...ob }));
 
   player.x = WIDTH / 2 - 18;
   player.y = HEIGHT - 36 - 36;
@@ -332,6 +343,7 @@ function loadLevel(num, keepScore = false) {
   level.timeLeft = level.duration;
   if (!keepScore) level.score = 0;
   level.status = "playing";
+  level.lossReason = "";
 }
 
 function resetGame() {
@@ -345,6 +357,48 @@ window.addEventListener("keydown", (e) => {
     loadLevel(level.current + 1, true);
   }
 });
+
+function updateObstacles() {
+  for (const ob of obstacles) {
+    if (ob.pattern === "horizontal") {
+      ob.x = ob.baseX + Math.sin(pulseTime * ob.speed) * ob.range;
+    } else if (ob.pattern === "vertical") {
+      ob.y = ob.baseY + Math.sin(pulseTime * ob.speed) * ob.range;
+    } else if (ob.pattern === "circular") {
+      ob.x = ob.cx + Math.cos(pulseTime * ob.speed) * ob.radius - ob.width / 2;
+      ob.y = ob.cy + Math.sin(pulseTime * ob.speed) * ob.radius - ob.height / 2;
+    }
+
+    // AABB collision with player
+    const hit =
+      player.x < ob.x + ob.width &&
+      player.x + player.width > ob.x &&
+      player.y < ob.y + ob.height &&
+      player.y + player.height > ob.y;
+
+    if (hit) {
+      level.status = "lost";
+      level.lossReason = "HIT A BLOCKER!";
+      return;
+    }
+  }
+}
+
+function drawObstacles() {
+  ctx.save();
+  for (const ob of obstacles) {
+    ctx.shadowColor = "#ff2a6d";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#ff2a6d";
+    ctx.fillRect(ob.x, ob.y, ob.width, ob.height);
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#ffc2d4";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ob.x + 3, ob.y + 3, ob.width - 6, ob.height - 6);
+  }
+  ctx.restore();
+}
 
 function updateOrbs() {
   const px = player.x + player.width / 2;
@@ -427,7 +481,7 @@ function drawEndOverlay() {
   } else {
     ctx.fillStyle = "#f87171";
     ctx.font = "800 42px system-ui, sans-serif";
-    ctx.fillText("TIME'S UP!", WIDTH / 2, HEIGHT / 2 - 24);
+    ctx.fillText(level.lossReason || "TIME'S UP!", WIDTH / 2, HEIGHT / 2 - 24);
   }
 
   ctx.fillStyle = "#cbd5e1";
@@ -448,6 +502,7 @@ function update(dt) {
 
   updateBeat(dt);
   updatePlayer(dt);
+  updateObstacles();
   updateOrbs();
 }
 
@@ -456,6 +511,7 @@ function render() {
   drawBackground();
   drawPlatforms();
   drawOrbs();
+  drawObstacles();
   drawPlayer();
   drawBeatIndicator();
   drawHUD();
