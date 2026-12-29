@@ -370,6 +370,8 @@ restartBtn.addEventListener("click", resetGame);
 window.addEventListener("keydown", (e) => {
   if (e.code === "Enter" && level.status === "won" && levels[level.current + 1]) {
     loadLevel(level.current + 1, true);
+  } else if (e.code === "KeyR") {
+    resetGame();
   }
 });
 
@@ -491,11 +493,16 @@ function drawEndOverlay() {
   if (level.status === "won") {
     ctx.fillStyle = "#00f5ff";
     ctx.font = "800 42px system-ui, sans-serif";
-    ctx.fillText(`LEVEL ${level.current} COMPLETE!`, WIDTH / 2, HEIGHT / 2 - 24);
+    const winTitle = levels[level.current + 1]
+      ? `LEVEL ${level.current} COMPLETE!`
+      : "YOU WIN! ALL LEVELS COMPLETE!";
+    ctx.fillText(winTitle, WIDTH / 2, HEIGHT / 2 - 24);
+    ctx.fillStyle = "#a5f3fc";
+    ctx.font = "600 16px system-ui, sans-serif";
     if (levels[level.current + 1]) {
-      ctx.fillStyle = "#a5f3fc";
-      ctx.font = "600 16px system-ui, sans-serif";
       ctx.fillText("Press Enter for Next Level", WIDTH / 2, HEIGHT / 2 + 52);
+    } else {
+      ctx.fillText("Press R or Restart to Play Again", WIDTH / 2, HEIGHT / 2 + 52);
     }
   } else {
     ctx.fillStyle = "#f87171";
