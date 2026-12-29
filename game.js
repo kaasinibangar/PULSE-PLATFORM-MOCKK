@@ -40,7 +40,7 @@ let particles = [];
 
 const levels = {
   1: {
-    bpm: 75,
+    bpm: 50,
     barLength: 4,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
@@ -64,7 +64,7 @@ const levels = {
     ],
   },
   2: {
-    bpm: 85,
+    bpm: 60,
     barLength: 8,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
@@ -95,7 +95,7 @@ const levels = {
     ],
   },
   3: {
-    bpm: 100,
+    bpm: 70,
     barLength: 8,
     platforms: [
       { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
@@ -137,8 +137,8 @@ let orbs = levels[1].orbs.map((o) => ({ ...o, collected: false }));
 let obstacles = levels[1].obstacles.map((ob) => ({ ...ob }));
 
 const beat = {
-  bpm: 75,
-  interval: 60 / 75,
+  bpm: 50,
+  interval: 60 / 50,
   barLength: 4,
   timer: 0,
   count: 0,
@@ -171,6 +171,7 @@ const player = {
   gravity: 1350,
   jumpForce: -560,
   onGround: false,
+  currentPlatform: null,
   facing: 1,
   runCycle: 0,
 };
@@ -259,6 +260,7 @@ function updatePlayer(dt) {
   player.x += player.vx * dt;
   player.y += player.vy * dt;
   player.onGround = false;
+  player.currentPlatform = null;
 
   // Keep player inside horizontal boundaries
   if (player.x < 0) {
@@ -283,6 +285,7 @@ function updatePlayer(dt) {
         player.y = plat.y - player.height;
         player.vy = 0;
         player.onGround = true;
+        player.currentPlatform = plat;
         break;
       }
     }
@@ -307,7 +310,7 @@ function updatePlayer(dt) {
 }
 
 function isPlatformActive(plat) {
-  if (plat.alwaysActive) return true;
+  if (plat.alwaysActive || plat === player.currentPlatform) return true;
   const currentStep = beat.count % beat.barLength;
   return plat.activeBeats.includes(currentStep);
 }
@@ -426,7 +429,7 @@ function updateBeat(dt) {
 
   // Smoothly decay visual pulse
   if (beat.pulse > 0) {
-    beat.pulse = Math.max(0, beat.pulse - dt * 4);
+    beat.pulse = Math.max(0, beat.pulse - dt * 2);
   }
 }
 
