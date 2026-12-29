@@ -1,6 +1,16 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const restartBtn = document.getElementById("restartBtn");
+const menuBtn = document.getElementById("menuBtn");
+const menuOverlay = document.getElementById("menuOverlay");
+const mainMenuView = document.getElementById("mainMenuView");
+const levelsView = document.getElementById("levelsView");
+const settingsView = document.getElementById("settingsView");
+const playBtn = document.getElementById("playBtn");
+const levelsBtn = document.getElementById("levelsBtn");
+const settingsBtn = document.getElementById("settingsBtn");
+const settingGrid = document.getElementById("settingGrid");
+const settingGlow = document.getElementById("settingGlow");
 
 const WIDTH = canvas.width;
 const HEIGHT = canvas.height;
@@ -12,8 +22,13 @@ const level = {
   duration: 60,
   timeLeft: 60,
   score: 0,
-  status: "playing", // "playing" | "won" | "lost"
+  status: "menu", // "menu" | "playing" | "won" | "lost"
   lossReason: "",
+};
+
+const settings = {
+  showGrid: true,
+  showGlow: true,
 };
 
 const activePowerUps = {
@@ -172,22 +187,24 @@ function drawBackground() {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
   // Subtle background grid
-  ctx.strokeStyle = "rgba(80, 130, 255, 0.07)";
-  ctx.lineWidth = 1;
-  const gridSize = 48;
+  if (settings.showGrid) {
+    ctx.strokeStyle = "rgba(80, 130, 255, 0.07)";
+    ctx.lineWidth = 1;
+    const gridSize = 48;
 
-  for (let x = 0; x <= WIDTH; x += gridSize) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, HEIGHT);
-    ctx.stroke();
-  }
+    for (let x = 0; x <= WIDTH; x += gridSize) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, HEIGHT);
+      ctx.stroke();
+    }
 
-  for (let y = 0; y <= HEIGHT; y += gridSize) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(WIDTH, y);
-    ctx.stroke();
+    for (let y = 0; y <= HEIGHT; y += gridSize) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(WIDTH, y);
+      ctx.stroke();
+    }
   }
 
   // Soft horizon glow
@@ -305,7 +322,7 @@ function drawPlatforms() {
 
     // Outer neon glow synchronized with beat pulse
     ctx.shadowColor = color;
-    ctx.shadowBlur = 10 + beat.pulse * 12;
+    ctx.shadowBlur = settings.showGlow ? 10 + beat.pulse * 12 : 0;
     ctx.fillStyle = "rgba(8, 35, 58, 0.9)";
     ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
 
@@ -491,6 +508,48 @@ function loadLevel(num, keepScore = false) {
 function resetGame() {
   loadLevel(level.current, false);
 }
+
+function showMenuView(view) {
+  mainMenuView.classList.add("hidden");
+  levelsView.classList.add("hidden");
+  settingsView.classList.add("hidden");
+  view.classList.remove("hidden");
+}
+
+function openMenu() {
+  level.status = "menu";
+  showMenuView(mainMenuView);
+  menuOverlay.classList.remove("hidden");
+}
+
+function startLevel(num) {
+  menuOverlay.classList.add("hidden");
+  loadLevel(num, false);
+}
+
+playBtn.addEventListener("click", () => startLevel(1));
+levelsBtn.addEventListener("click", () => showMenuView(levelsView));
+settingsBtn.addEventListener("click", () => showMenuView(settingsView));
+menuBtn.addEventListener("click", openMenu);
+
+document.querySelectorAll(".back-btn").forEach((btn) => {
+  btn.addEventListener("click", () => showMenuView(mainMenuView));
+});
+
+document.querySelectorAll(".level-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const num = Number(btn.dataset.level);
+    startLevel(num);
+  });
+});
+
+settingGrid.addEventListener("change", () => {
+  settings.showGrid = settingGrid.checked;
+});
+
+settingGlow.addEventListener("change", () => {
+  settings.showGlow = settingGlow.checked;
+});
 
 restartBtn.addEventListener("click", resetGame);
 
@@ -681,7 +740,7 @@ function drawHUD() {
 }
 
 function drawEndOverlay() {
-  if (level.status === "playing") return;
+  if (level.status === "playing" || level.status === "menu") return;
 
   ctx.save();
   ctx.fillStyle = "rgba(8, 12, 24, 0.78)";

@@ -9,7 +9,48 @@
 <body>
   <div class="game-container">
     <canvas id="gameCanvas" width="960" height="540"></canvas>
-    <button id="restartBtn" type="button">Restart</button>
+
+    <!-- Front Page / Main Menu Overlay -->
+    <div id="menuOverlay" class="overlay">
+      <div class="menu-card">
+        <h1 class="game-title">PULSE PLATFORM</h1>
+        <p class="game-subtitle">Rhythm Neon Arcade</p>
+
+        <div id="mainMenuView" class="menu-view">
+          <button id="playBtn" class="menu-btn primary" type="button">Play Game</button>
+          <button id="levelsBtn" class="menu-btn" type="button">Select Level</button>
+          <button id="settingsBtn" class="menu-btn" type="button">Settings</button>
+        </div>
+
+        <div id="levelsView" class="menu-view hidden">
+          <h2 class="view-title">Select Level</h2>
+          <div class="level-grid">
+            <button class="menu-btn level-btn" data-level="1" type="button">Level 1<br /><span>120 BPM • Training</span></button>
+            <button class="menu-btn level-btn" data-level="2" type="button">Level 2<br /><span>135 BPM • Gaps</span></button>
+            <button class="menu-btn level-btn" data-level="3" type="button">Level 3<br /><span>165 BPM • Arcade</span></button>
+          </div>
+          <button class="menu-btn back-btn" type="button">Back</button>
+        </div>
+
+        <div id="settingsView" class="menu-view hidden">
+          <h2 class="view-title">Settings</h2>
+          <label class="setting-row">
+            <span>Background Grid</span>
+            <input id="settingGrid" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Neon Glow Effects</span>
+            <input id="settingGlow" type="checkbox" checked />
+          </label>
+          <button class="menu-btn back-btn" type="button">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="menuBtn" type="button">Menu</button>
+      <button id="restartBtn" type="button">Restart</button>
+    </div>
   </div>
 
   <script src="game.js"></script>
