@@ -156,6 +156,8 @@ const player = {
   gravity: 1350,
   jumpForce: -560,
   onGround: false,
+  facing: 1,
+  runCycle: 0,
 };
 
 
@@ -213,6 +215,7 @@ function updatePlayer(dt) {
   // Horizontal acceleration and friction
   if (moveX !== 0) {
     player.vx += moveX * player.accel * dt;
+    player.facing = moveX;
   } else {
     const drop = player.friction * dt;
     if (Math.abs(player.vx) <= drop) player.vx = 0;
@@ -277,6 +280,13 @@ function updatePlayer(dt) {
     player.vy = 0;
     player.onGround = true;
   }
+
+  // Advance running animation cycle when moving on ground
+  if (player.onGround && Math.abs(player.vx) > 15) {
+    player.runCycle += (Math.abs(player.vx) / player.speed) * dt * 12;
+  } else {
+    player.runCycle = 0;
+  }
 }
 
 function isPlatformActive(plat) {
@@ -315,21 +325,66 @@ function drawPlatforms() {
 
 function drawPlayer() {
   ctx.save();
-  ctx.shadowColor = "#38bdf8";
-  ctx.shadowBlur = 14;
-  ctx.fillStyle = "#38bdf8";
-  ctx.fillRect(player.x, player.y, player.width, player.height);
+  const cx = player.x + player.width / 2;
+  const bottom = player.y + player.height;
+  const isRunning = player.onGround && Math.abs(player.vx) > 15;
+  const swing = isRunning ? Math.sin(player.runCycle) : 0;
 
-  // Inner core highlight
-  ctx.shadowBlur = 0;
+  ctx.shadowColor = "#38bdf8";
+  ctx.shadowBlur = 10;
+  ctx.lineCap = "round";
+
+  // Legs
+  ctx.strokeStyle = "#0284c7";
+  ctx.lineWidth = 4.5;
+  if (!player.onGround) {
+    ctx.beginPath();
+    ctx.moveTo(cx - 3, bottom - 12);
+    ctx.lineTo(cx - 8, bottom - 2);
+    ctx.moveTo(cx + 3, bottom - 12);
+    ctx.lineTo(cx + 8, bottom - 4);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(cx - 3, bottom - 12);
+    ctx.lineTo(cx - 3 + swing * 7, bottom);
+    ctx.moveTo(cx + 3, bottom - 12);
+    ctx.lineTo(cx + 3 - swing * 7, bottom);
+    ctx.stroke();
+  }
+
+  // Torso / Body
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillRect(cx - 6, bottom - 24, 12, 13);
+
+  // Arms
+  ctx.strokeStyle = "#7dd3fc";
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(cx - 5, bottom - 22);
+  ctx.lineTo(cx - 7 - swing * 6, bottom - 12);
+  ctx.moveTo(cx + 5, bottom - 22);
+  ctx.lineTo(cx + 7 + swing * 6, bottom - 12);
+  ctx.stroke();
+
+  // Head
+  ctx.beginPath();
+  ctx.arc(cx, bottom - 30, 6.5, 0, Math.PI * 2);
   ctx.fillStyle = "#e0f2fe";
-  ctx.fillRect(player.x + 8, player.y + 8, player.width - 16, player.height - 16);
+  ctx.fill();
+
+  // Eye facing movement direction
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(cx + player.facing * 2.5, bottom - 30.5, 1.4, 0, Math.PI * 2);
+  ctx.fill();
 
   // Shield aura when shield power-up is active
   if (activePowerUps.shield > 0) {
     ctx.beginPath();
     ctx.arc(
-      player.x + player.width / 2,
+      cx,
       player.y + player.height / 2,
       player.width * 0.78,
       0,
