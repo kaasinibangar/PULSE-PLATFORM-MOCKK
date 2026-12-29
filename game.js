@@ -22,6 +22,7 @@ const level = {
   duration: 60,
   timeLeft: 60,
   score: 0,
+  lives: 3,
   status: "menu", // "menu" | "playing" | "won" | "lost"
   lossReason: "",
 };
@@ -516,7 +517,10 @@ function loadLevel(num, keepScore = false) {
   beat.pulse = 0;
 
   level.timeLeft = level.duration;
-  if (!keepScore) level.score = 0;
+  if (!keepScore) {
+    level.score = 0;
+    level.lives = 3;
+  }
   level.status = "playing";
   level.lossReason = "";
   activePowerUps.speed = 0;
@@ -602,8 +606,19 @@ function updateObstacles() {
       player.y + player.height > ob.y;
 
     if (hit && activePowerUps.shield <= 0) {
-      level.status = "lost";
-      level.lossReason = "HIT A BLOCKER!";
+      level.lives -= 1;
+      if (level.lives <= 0) {
+        level.status = "lost";
+        level.lossReason = "OUT OF LIVES!";
+      } else {
+        player.x = WIDTH / 2 - 18;
+        player.y = HEIGHT - 36 - 36;
+        player.vx = 0;
+        player.vy = 0;
+        player.onGround = false;
+        player.currentPlatform = null;
+        activePowerUps.shield = 2;
+      }
       return;
     }
   }
@@ -729,6 +744,8 @@ function drawHUD() {
 
   ctx.fillText(`LEVEL: ${level.current}`, 20, 20);
   ctx.fillText(`SCORE: ${level.score}`, 20, 44);
+  ctx.fillStyle = "#f472b6";
+  ctx.fillText(`LIVES: ${"❤".repeat(Math.max(0, level.lives))}`, 130, 20);
 
   const timeColor = level.timeLeft <= 10 ? "#f87171" : "#e2e8f0";
   ctx.fillStyle = timeColor;
