@@ -133,6 +133,9 @@ const beat = {
 const keys = {};
 
 window.addEventListener("keydown", (e) => {
+  if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+    e.preventDefault();
+  }
   keys[e.code] = true;
 });
 
