@@ -8,19 +8,57 @@ const HEIGHT = canvas.height;
 let pulseTime = 0;
 
 const level = {
+  current: 1,
   duration: 60,
   timeLeft: 60,
   score: 0,
   status: "playing", // "playing" | "won" | "lost"
 };
 
-const orbs = [
-  { x: 180, y: 372, radius: 10, collected: false },
-  { x: 440, y: 302, radius: 10, collected: false },
-  { x: 735, y: 232, radius: 10, collected: false },
-  { x: 245, y: 182, radius: 10, collected: false },
-  { x: 540, y: 122, radius: 10, collected: false },
-];
+const levels = {
+  1: {
+    platforms: [
+      { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
+      { x: 90, y: 400, width: 180, height: 18, activeBeats: [0, 2] },
+      { x: 340, y: 330, width: 200, height: 18, activeBeats: [1, 3] },
+      { x: 630, y: 260, width: 210, height: 18, activeBeats: [0, 2] },
+      { x: 160, y: 210, width: 170, height: 18, activeBeats: [1, 3] },
+      { x: 450, y: 150, width: 180, height: 18, activeBeats: [0, 1] },
+    ],
+    orbs: [
+      { x: 180, y: 372, radius: 10 },
+      { x: 440, y: 302, radius: 10 },
+      { x: 735, y: 232, radius: 10 },
+      { x: 245, y: 182, radius: 10 },
+      { x: 540, y: 122, radius: 10 },
+    ],
+  },
+  2: {
+    platforms: [
+      { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
+      { x: 50, y: 420, width: 130, height: 18, activeBeats: [0, 2] },
+      { x: 270, y: 370, width: 120, height: 18, activeBeats: [1, 3] },
+      { x: 510, y: 320, width: 125, height: 18, activeBeats: [0, 2] },
+      { x: 760, y: 270, width: 130, height: 18, activeBeats: [1, 3] },
+      { x: 560, y: 200, width: 120, height: 18, activeBeats: [0, 1] },
+      { x: 310, y: 160, width: 125, height: 18, activeBeats: [2, 3] },
+      { x: 80, y: 130, width: 120, height: 18, activeBeats: [0, 2] },
+      { x: 430, y: 95, width: 140, height: 18, activeBeats: [1, 3] },
+    ],
+    orbs: [
+      { x: 115, y: 392, radius: 10 },
+      { x: 330, y: 342, radius: 10 },
+      { x: 572, y: 292, radius: 10 },
+      { x: 825, y: 242, radius: 10 },
+      { x: 620, y: 172, radius: 10 },
+      { x: 140, y: 102, radius: 10 },
+      { x: 500, y: 67, radius: 10 },
+    ],
+  },
+};
+
+let platforms = levels[1].platforms;
+let orbs = levels[1].orbs.map((o) => ({ ...o, collected: false }));
 
 const beat = {
   bpm: 120,
@@ -55,16 +93,7 @@ const player = {
   onGround: false,
 };
 
-const platforms = [
-  // Ground platform (always active)
-  { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
-  // Training layout platforms (active on specific 4-beat steps)
-  { x: 90, y: 400, width: 180, height: 18, activeBeats: [0, 2] },
-  { x: 340, y: 330, width: 200, height: 18, activeBeats: [1, 3] },
-  { x: 630, y: 260, width: 210, height: 18, activeBeats: [0, 2] },
-  { x: 160, y: 210, width: 170, height: 18, activeBeats: [1, 3] },
-  { x: 450, y: 150, width: 180, height: 18, activeBeats: [0, 1] },
-];
+
 
 function drawBackground() {
   // Sky gradient
@@ -284,7 +313,12 @@ function drawBeatIndicator() {
   ctx.restore();
 }
 
-function resetGame() {
+function loadLevel(num, keepScore = false) {
+  const data = levels[num];
+  level.current = num;
+  platforms = data.platforms;
+  orbs = data.orbs.map((o) => ({ ...o, collected: false }));
+
   player.x = WIDTH / 2 - 18;
   player.y = HEIGHT - 36 - 36;
   player.vx = 0;
@@ -296,15 +330,21 @@ function resetGame() {
   beat.pulse = 0;
 
   level.timeLeft = level.duration;
-  level.score = 0;
+  if (!keepScore) level.score = 0;
   level.status = "playing";
+}
 
-  for (const orb of orbs) {
-    orb.collected = false;
-  }
+function resetGame() {
+  loadLevel(level.current, false);
 }
 
 restartBtn.addEventListener("click", resetGame);
+
+window.addEventListener("keydown", (e) => {
+  if (e.code === "Enter" && level.status === "won" && levels[level.current + 1]) {
+    loadLevel(level.current + 1, true);
+  }
+});
 
 function updateOrbs() {
   const px = player.x + player.width / 2;
@@ -356,11 +396,12 @@ function drawHUD() {
   ctx.font = "700 16px system-ui, sans-serif";
   ctx.textBaseline = "top";
 
-  ctx.fillText(`SCORE: ${level.score}`, 20, 20);
+  ctx.fillText(`LEVEL: ${level.current}`, 20, 20);
+  ctx.fillText(`SCORE: ${level.score}`, 20, 44);
 
   const timeColor = level.timeLeft <= 10 ? "#f87171" : "#e2e8f0";
   ctx.fillStyle = timeColor;
-  ctx.fillText(`TIME: ${Math.ceil(level.timeLeft)}s`, 20, 44);
+  ctx.fillText(`TIME: ${Math.ceil(level.timeLeft)}s`, 20, 68);
   ctx.restore();
 }
 
@@ -377,7 +418,12 @@ function drawEndOverlay() {
   if (level.status === "won") {
     ctx.fillStyle = "#00f5ff";
     ctx.font = "800 42px system-ui, sans-serif";
-    ctx.fillText("LEVEL 1 COMPLETE!", WIDTH / 2, HEIGHT / 2 - 24);
+    ctx.fillText(`LEVEL ${level.current} COMPLETE!`, WIDTH / 2, HEIGHT / 2 - 24);
+    if (levels[level.current + 1]) {
+      ctx.fillStyle = "#a5f3fc";
+      ctx.font = "600 16px system-ui, sans-serif";
+      ctx.fillText("Press Enter for Next Level", WIDTH / 2, HEIGHT / 2 + 52);
+    }
   } else {
     ctx.fillStyle = "#f87171";
     ctx.font = "800 42px system-ui, sans-serif";
