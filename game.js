@@ -841,7 +841,10 @@ function update(dt) {
   if (activePowerUps.speed > 0) activePowerUps.speed = Math.max(0, activePowerUps.speed - dt);
   if (activePowerUps.shield > 0) activePowerUps.shield = Math.max(0, activePowerUps.shield - dt);
 
-  updateBeat(dt);
+  // Freeze blinking lines/beat while player is standing on a platform
+  if (!(player.onGround && player.currentPlatform)) {
+    updateBeat(dt);
+  }
   updatePlayer(dt);
   updateObstacles();
   updateOrbs();
