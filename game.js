@@ -72,6 +72,40 @@ const levels = {
       { x: 420, y: 190, width: 26, height: 26, pattern: "circular", cx: 420, cy: 190, radius: 65, speed: 2.0 },
     ],
   },
+  3: {
+    bpm: 150,
+    barLength: 8,
+    platforms: [
+      { x: 0, y: HEIGHT - 36, width: WIDTH, height: 36, alwaysActive: true },
+      { x: 60, y: 425, width: 100, height: 18, activeBeats: [0, 2, 4, 6] },
+      { x: 245, y: 365, width: 95, height: 18, activeBeats: [1, 3, 5, 7], color: "#a855f7", highlight: "#e9d5ff" },
+      { x: 440, y: 315, width: 95, height: 18, activeBeats: [0, 1, 4, 5], color: "#10b981", highlight: "#a7f3d0" },
+      { x: 645, y: 265, width: 95, height: 18, activeBeats: [2, 3, 6, 7] },
+      { x: 820, y: 215, width: 95, height: 18, activeBeats: [0, 3, 4, 7], color: "#f59e0b", highlight: "#fde68a" },
+      { x: 615, y: 155, width: 95, height: 18, activeBeats: [1, 2, 5, 6], color: "#a855f7", highlight: "#e9d5ff" },
+      { x: 390, y: 120, width: 100, height: 18, activeBeats: [0, 2, 5, 7], color: "#10b981", highlight: "#a7f3d0" },
+      { x: 165, y: 155, width: 95, height: 18, activeBeats: [1, 3, 4, 6] },
+      { x: 45, y: 95, width: 95, height: 18, activeBeats: [0, 1, 6, 7], color: "#f59e0b", highlight: "#fde68a" },
+      { x: 430, y: 65, width: 110, height: 18, activeBeats: [2, 3, 4, 5], color: "#a855f7", highlight: "#e9d5ff" },
+    ],
+    orbs: [
+      { x: 110, y: 397, radius: 10, type: "coin", points: 50 },
+      { x: 292, y: 337, radius: 10, type: "coin", points: 50 },
+      { x: 487, y: 287, radius: 10, type: "coin", points: 50 },
+      { x: 692, y: 237, radius: 12, type: "reward", points: 150 },
+      { x: 867, y: 187, radius: 12, type: "reward", points: 150 },
+      { x: 662, y: 127, radius: 10, type: "coin", points: 50 },
+      { x: 212, y: 127, radius: 10, type: "coin", points: 50 },
+      { x: 92, y: 67, radius: 12, type: "reward", points: 150 },
+      { x: 485, y: 37, radius: 12, type: "reward", points: 150 },
+    ],
+    obstacles: [
+      { x: 340, y: 395, width: 28, height: 28, pattern: "horizontal", baseX: 340, range: 160, speed: 3.0 },
+      { x: 560, y: 210, width: 28, height: 28, pattern: "vertical", baseY: 210, range: 95, speed: 2.8 },
+      { x: 290, y: 180, width: 26, height: 26, pattern: "circular", cx: 290, cy: 180, radius: 70, speed: 2.5 },
+      { x: 755, y: 140, width: 26, height: 26, pattern: "vertical", baseY: 140, range: 75, speed: 3.1 },
+    ],
+  },
 };
 
 let platforms = levels[1].platforms;
